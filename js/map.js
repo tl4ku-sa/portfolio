@@ -109,7 +109,7 @@
   const W = 1000;
   const locations = [
     { id: 'about',     label: 'Leaf Outpost',  guide: 'About & Dossier',      tag: 'HIDDEN LEAF',   kanji: '葉', symbol: 'leaf',      vx: -0.04, vy: -0.02, color: '#F97316' },
-    { id: 'education', label: 'Academy',       guide: 'CS & Applied Math',    tag: 'HIDDEN CLOUD',  kanji: '雲', symbol: 'cloud',     vx: -0.02, vy: -0.28, color: '#FBBF24' },
+    { id: 'education', label: 'Academy',       guide: 'Education Timeline',   tag: 'HIDDEN CLOUD',  kanji: '雲', symbol: 'cloud',     vx: -0.02, vy: -0.28, color: '#FBBF24' },
     { id: 'skills',    label: 'Chakra Dojo',   guide: 'ML, Opt & Tech Stack', tag: 'STONE PEAKS',   kanji: '岩', symbol: 'spiral',    vx: -0.27, vy: -0.10, color: '#22D3EE' },
     { id: 'awards',    label: 'Hall of Fame',  guide: 'Honours & Awards',     tag: 'VALLEY OF END', kanji: '谷', symbol: 'flame',     vx: 0.26,  vy: 0.19,  color: '#A855F7' },
     { id: 'projects',  label: 'Mission Board', guide: 'Projects & Builds',    tag: 'HIDDEN SAND',   kanji: '砂', symbol: 'hourglass', vx: 0.22,  vy: -0.06, color: '#F97316' },

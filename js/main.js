@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const labels = {
         about: 'SCROLL 01 // LEAF OUTPOST & DOSSIER',
-        education: 'SCROLL 02 // WITS ACADEMY & MODULES',
+        education: 'SCROLL 02 // ACADEMY TIMELINE',
         skills: 'SCROLL 03 // CHAKRA DOJO MATRIX',
         awards: 'SCROLL 04 // HALL OF HONOURS',
         projects: 'SCROLL 05 // COMPLETED MISSIONS',
