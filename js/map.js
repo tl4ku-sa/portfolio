@@ -22,11 +22,12 @@
 0. CONFIG
   ════════════════════════════════════════════════════════════════════════ */
   const CFG = {
-    clickDelay: 240,   // ms between the "poof" and openLocationScroll()
+    clickDelay: 120,   // ms between the "poof" and openLocationScroll()
     focusZoom: 1.9,    // zoom used when flying to a location
     minZoom: 0.85,
     maxZoom: 2.6,
-    intro: true        // cinematic first-load sequence
+    intro: true,       // cinematic first-load sequence (plays once per browser tab session)
+    introKey: 'shinobi_intro_seen'
   };
   const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const FONT_UI = '"Space Grotesk", "Segoe UI", system-ui, sans-serif';
@@ -349,6 +350,8 @@
   const tgt = { x: 0, y: 0, z: 1 };
   const vel = { x: 0, y: 0 };
   let flying = false, arrive = null;
+  let paused = false, idle = false, introHold = false, ignoreNextUp = false, lastPoofAt = -99;
+  let lowQ = false, qualityMode = 'auto', dprCap = 2, frames = 0, emaDt = 1 / 60, slowFor = 0, rafId = 0, frameAcc = 0;
   let hovered = null;
   const mouse = { x: -9999, y: -9999, inside: false };
   let bgCanvas = null, vignetteCanvas = null, seigaiha = null;
@@ -812,6 +815,7 @@
   }
 
   function poof(x, y, color) {
+    lastPoofAt = time;
     const n = REDUCED ? 6 : 14;
     for (let i = 0; i < n; i++) {
       const a = Math.random() * TAU, sp = rand(25, 85);
@@ -1370,7 +1374,7 @@
     setScreenTransform();
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.drawImage(bgCanvas, 0, 0, width, height);
-    drawSeigaiha();
+    if (!lowQ) drawSeigaiha();
 
     setWorldTransform();
     drawSeal(ta);
@@ -1380,15 +1384,15 @@
     drawShips(ta);
     drawTerrain(ta);
     drawWaterAnimations(ta);
-    drawKanjiMarks(ta);
-    drawVillageLights(ta);
+    if (!lowQ) drawKanjiMarks(ta);
+    if (!lowQ) drawVillageLights(ta);
     drawMist(ta);
     drawRoutes(ta);
-    drawSand(ta);
+    if (!lowQ) drawSand(ta);
     drawLeaves(ta);
-    drawFireflies(ta);
+    if (!lowQ) drawFireflies(ta);
     drawLightning(ta);
-    drawMotes(ta);
+    if (!lowQ) drawMotes(ta);
     drawEffects();
 
     setScreenTransform();
@@ -1405,7 +1409,7 @@
 
   function update(dt) {
     time += dt;
-    if (introT < INTRO_TOTAL) introT += dt;
+    if (!introHold && introT < INTRO_TOTAL) introT += dt;
     for (const l of locations) {
       if (!l.popped && introT >= l.appearAt) { l.popped = true; poof(l.wx, l.wy, l.color); }
     }
@@ -1424,11 +1428,17 @@
 
     if (arrive) {
       const S = baseScale * cam.z, dpx = Math.hypot((cam.x - tgt.x) * S, (cam.y - tgt.y) * S), dz = Math.abs(Math.log(cam.z / tgt.z)), el = time - arrive.t0;
-      if ((dpx < 4 && dz < 0.02 && el > 0.3) || el > 1.8) {
-        const a = arrive; arrive = null; flying = false;
-        poof(a.loc.wx, a.loc.wy, a.loc.color);
+      const rem = dpx + dz * 420;
+      // fire when ~70% of the flight is done, so the scroll opens while the camera is still gliding in
+      if ((rem < arrive.d0 * 0.32 && el > 0.3) || (arrive.d0 < 14 && el > 0.3) || (dpx < 4 && dz < 0.02 && el > 0.3) || el > 1.6) {
+        const a = arrive; arrive = null;
+        if (time - lastPoofAt > 1.2) poof(a.loc.wx, a.loc.wy, a.loc.color);   // click already poofed? skip the second one
         if (typeof a.cb === 'function') a.cb(a.loc);
       }
+    }
+    if (flying && !arrive) {
+      const S2 = baseScale * cam.z;
+      if (Math.hypot((cam.x - tgt.x) * S2, (cam.y - tgt.y) * S2) < 2 && Math.abs(Math.log(cam.z / tgt.z)) < 0.01) flying = false;
     }
 
     if (mouse.inside && !dragMoved) {
@@ -1445,10 +1455,28 @@
 
   let last = 0;
   function frame(now) {
+    rafId = 0;
+    if (paused) return;
     if (!last) last = now;
-    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
-    update(dt); render();
-    requestAnimationFrame(frame);
+    const rawDt = Math.max(0, (now - last) / 1000); last = now;
+    frameAcc += Math.min(0.05, rawDt);
+    if (idle && frameAcc < 0.08) { rafId = requestAnimationFrame(frame); return; }   // idle: ~12 fps
+    const step = Math.min(frameAcc, 0.1); frameAcc = 0;
+    update(step); render(); frames++;
+    if (!idle) watchPerformance(Math.min(rawDt, 0.25));
+    rafId = requestAnimationFrame(frame);
+  }
+  // auto quality: if the real frame rate stays under ~33 fps for a few seconds, drop the extras and cap DPR at 1
+  function watchPerformance(d) {
+    if (qualityMode !== 'auto' || lowQ || time < 4) return;
+    emaDt += (d - emaDt) * 0.06;
+    slowFor = emaDt > 0.03 ? slowFor + d : Math.max(0, slowFor - d * 2);
+    if (slowFor > 2.5) applyQuality(true);
+  }
+  function applyQuality(low) {
+    lowQ = low;
+    const cap = low ? 1 : 2;
+    if (cap !== dprCap) { dprCap = cap; onResize(); }
   }
 
   /* ════════════════════════════════════════════════════════════════════════
@@ -1531,9 +1559,12 @@
     pointers.delete(e.pointerId);
     if (!had) return;
     if (pointers.size === 0) {
-      if (!dragMoved && isUp) { const hit = hitTest(p.x, p.y); if (hit) activate(hit.loc); }
+      if (!dragMoved && isUp) {
+        if (ignoreNextUp) ignoreNextUp = false;
+        else { const hit = hitTest(p.x, p.y); if (hit) activate(hit.loc); }
+      }
       else { vel.x = clamp(vel.x, -900, 900); vel.y = clamp(vel.y, -900, 900); }
-      dragMoved = false; downPos = null; pinch0 = null;
+      dragMoved = false; downPos = null; pinch0 = null; ignoreNextUp = false;
     } else if (pointers.size === 1) { pinch0 = null; vel.x = vel.y = 0; downPos = null; }
   }
   canvas.addEventListener('pointerup', (e) => endPointer(e, true));
@@ -1555,7 +1586,9 @@
       if (!loc) return;
       tgt.x = loc.wx; tgt.y = loc.wy + 10; tgt.z = CFG.focusZoom + (isPortrait ? 0.2 : 0);
       vel.x = vel.y = 0; flying = true; hovered = null;
-      arrive = { loc, cb: onArrived, t0: time };
+      const S0 = baseScale * cam.z;
+      const d0 = Math.hypot((cam.x - tgt.x) * S0, (cam.y - tgt.y) * S0) + Math.abs(Math.log(cam.z / tgt.z)) * 420;
+      arrive = { loc, cb: onArrived, t0: time, d0 };
     },
     resetView() {
       hovered = null; arrive = null; flying = true;
@@ -1563,14 +1596,44 @@
       tgt.x = home.x; tgt.y = home.y; tgt.z = home.z;
     },
     replayIntro() {
-      introT = 0; locations.forEach((l) => { l.popped = false; });
+      introHold = false; introT = 0; locations.forEach((l) => { l.popped = false; });
       cam.z = home.z * 1.35; tgt.x = home.x; tgt.y = home.y; tgt.z = home.z; flying = false; arrive = null;
-    }
+    },
+    /** instantly place the camera on a location (used for deep links) */
+    jumpTo(id) {
+      const loc = locById(id);
+      if (!loc) return;
+      tgt.x = cam.x = loc.wx; tgt.y = cam.y = loc.wy + 10; tgt.z = cam.z = CFG.focusZoom + (isPortrait ? 0.2 : 0);
+      vel.x = vel.y = 0; flying = false; arrive = null; hovered = null;
+    },
+    skipIntro() { skipIntroNow(); },
+    /** idle = render at ~12 fps (use while a panel covers the map) */
+    setIdle(v) { idle = !!v; frameAcc = 0; slowFor = 0; emaDt = 1 / 60; },
+    pause() { paused = true; if (rafId && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(rafId); rafId = 0; },
+    resume() { if (!paused) return; paused = false; last = 0; frameAcc = 0; if (!rafId) rafId = requestAnimationFrame(frame); },
+    /** 'auto' (default) | 'high' | 'low' */
+    setQuality(mode) { qualityMode = mode; if (mode === 'low') applyQuality(true); else if (mode === 'high') applyQuality(false); else slowFor = 0; },
+    getStats() { return { frames, quality: lowQ ? 'low' : 'high', mode: qualityMode, idle, paused, dpr }; }
   };
+
+  /* ── intro: once per tab session, waits for fonts, skippable ── */
+  function introSeen() { try { return sessionStorage.getItem(CFG.introKey) === '1'; } catch (e) { return false; } }
+  function markIntroSeen() { try { sessionStorage.setItem(CFG.introKey, '1'); } catch (e) { /* ignore */ } }
+  function skipIntroNow() {
+    introHold = false; introT = 99;
+    locations.forEach((l) => { l.popped = true; });
+    cam.z = tgt.z = home.z;
+    markIntroSeen();
+  }
+  function onSkipInput(e) {
+    if (!introHold && introT >= INTRO_TOTAL - 0.4) return;
+    skipIntroNow();
+    if (e.type === 'pointerdown' && e.target === canvas) ignoreNextUp = true;   // don't also open a pin
+  }
 
   let resizeTimer = null;
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, dprCap);
     width = window.innerWidth; height = window.innerHeight;
     canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
     layout();
@@ -1590,7 +1653,16 @@
   resize();
   buildTerrain();
   cam.x = tgt.x = home.x; cam.y = tgt.y = home.y; cam.z = tgt.z = home.z;
-  if (!CFG.intro || REDUCED) { introT = 99; locations.forEach((l) => { l.popped = true; }); }
-  else { cam.z = home.z * 1.35; }
-  requestAnimationFrame(frame);
-})();
+  if (!CFG.intro || REDUCED || introSeen()) skipIntroNow();
+  else {
+    cam.z = home.z * 1.35;
+    introHold = true;   // black screen until the heading fonts are ready (max 1.5 s), then the intro plays
+    const release = () => { if (introHold) { introHold = false; markIntroSeen(); } };
+    const fontsReady = document.fonts && document.fonts.load
+      ? Promise.all([document.fonts.load('700 16px "Space Grotesk"'), document.fonts.load('600 12px "Inter"')]).catch(() => {})
+      : Promise.resolve();
+    Promise.race([fontsReady, new Promise((r) => setTimeout(r, 1500))]).then(release);
+    ['pointerdown', 'keydown'].forEach((t) => window.addEventListener(t, onSkipInput, { passive: true }));
+  }
+  rafId = requestAnimationFrame(frame);
+})();
