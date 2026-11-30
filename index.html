@@ -4,37 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>w1zz | Interactive Shinobi World Map</title>
+    <meta name="description" content="Interactive Shinobi-themed portfolio of w1zz: BSc Computer Science &amp; Applied Mathematics at Wits. Machine learning, optimisation and cybersecurity projects.">
+    <meta name="theme-color" content="#070A12">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070A12'/%3E%3Cpath d='M32 6 38 26 58 32 38 38 32 58 26 38 6 32 26 26Z' fill='%23F97316'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23070A12'/%3E%3C/svg%3E">
+    <!-- Social preview. TODO: replace YOUR-DOMAIN with the real URL once deployed (og:image must be absolute) -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="w1zz | Interactive Shinobi World Map">
+    <meta property="og:description" content="Explore my work on an interactive Shinobi continent: ML, optimisation and security projects.">
+    <meta property="og:image" content="https://YOUR-DOMAIN/assets/og-image.jpg">
+    <meta name="twitter:card" content="summary_large_image">
 
     <!-- Google Fonts: Space Grotesk (headings) & Inter (body) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Chart.js CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', 'sans-serif'],
-                        display: ['Space Grotesk', 'system-ui', 'sans-serif'],
-                    },
-                    colors: {
-                        leafBg: '#070A12',
-                        scrollBg: 'rgba(13, 18, 32, 0.94)',
-                        chakra: '#F97316',
-                        chidori: '#22D3EE',
-                        uchiha: '#A855F7',
-                    }
-                }
-            }
-        }
-    </script>
+    <!-- Compiled Tailwind (run `npm run build:css` after adding new utility classes) -->
+    <link rel="stylesheet" href="css/tailwind.css">
 
     <style>
         @keyframes scrollUnroll {
@@ -91,6 +77,37 @@
             z-index: 40;
         }
 
+        /* keyboard focus ring everywhere (buttons, links, project cards, dialogs) */
+        :focus-visible {
+            outline: 2px solid #22D3EE;
+            outline-offset: 2px;
+        }
+        #scrollStage:focus { outline: none; }
+
+        /* map hint fades away after the first interaction */
+        #mapHudHint { transition: opacity 0.6s ease; }
+
+        /* contact form status */
+        #formStatus { display: none; }
+        #formStatus[data-state] {
+            display: block;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            font: 500 0.75rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+        #formStatus[data-state="sending"] { color: #fde68a; background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.35); }
+        #formStatus[data-state="success"] { color: #6ee7b7; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.4); }
+        #formStatus[data-state="error"]   { color: #fda4af; background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.4); }
+
+        /* Classic view: every section on one scrolling page, no map */
+        .classic-mode #scrollOverlay { background: #070A12; backdrop-filter: none; -webkit-backdrop-filter: none; }
+        .classic-mode .scroll-content-panel + .scroll-content-panel {
+            margin-top: 3rem;
+            padding-top: 3rem;
+            border-top: 1px solid rgba(249, 115, 22, 0.25);
+        }
+        .classic-mode .scroll-content-panel { scroll-margin-top: 1rem; }
+
         @media (prefers-reduced-motion: reduce) {
             .scroll-panel-active .scroll-sheet,
             .scroll-panel-active::after {
@@ -101,10 +118,11 @@
         }
     </style>
 </head>
-<body class="bg-leafBg text-slate-100 font-sans h-screen w-screen overflow-hidden select-none antialiased selection:bg-orange-500/30 selection:text-orange-200">
+<body class="bg-leafBg text-slate-100 font-sans h-screen h-dvh w-screen overflow-hidden select-none antialiased selection:bg-orange-500/30 selection:text-orange-200">
 
     <!-- Full-Viewport Interactive Shinobi Map Canvas -->
-    <canvas id="worldMapCanvas" class="fixed inset-0 w-full h-full z-0 cursor-grab active:cursor-grabbing"></canvas>
+    <main id="mapStage">
+    <canvas id="worldMapCanvas" role="img" aria-label="Interactive map of the Shinobi Continent. Use the location buttons in the top bar to open each section, or switch to Classic view." class="fixed inset-0 w-full h-full z-0 cursor-grab active:cursor-grabbing"></canvas>
 
     <!-- Top Tactical HUD Bar -->
     <header class="fixed top-0 left-0 right-0 z-30 backdrop-blur-md bg-[#070A12]/80 border-b border-orange-500/20 px-4 md:px-6 py-3">
@@ -136,10 +154,13 @@
             </nav>
 
             <div class="flex items-center gap-2.5">
+                <button type="button" class="classic-toggle hidden sm:inline-block px-3 py-1.5 rounded-lg text-xs font-mono border border-slate-700 bg-slate-900/75 text-slate-300 hover:border-amber-400/60 hover:text-amber-300 transition" aria-pressed="false">
+                    Classic view
+                </button>
                 <button id="recenterBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-mono border border-cyan-500/40 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 transition">
                     Reset View
                 </button>
-                <button id="mobileNavBtn" type="button" aria-label="Open Locations" class="lg:hidden px-3 py-1.5 rounded-lg text-xs font-mono border border-orange-500/40 bg-orange-500/15 text-orange-300">
+                <button id="mobileNavBtn" type="button" aria-label="Open Locations" aria-expanded="false" aria-controls="mobileNavDrawer" class="lg:hidden px-3 py-1.5 rounded-lg text-xs font-mono border border-orange-500/40 bg-orange-500/15 text-orange-300">
                     Regions
                 </button>
             </div>
@@ -153,18 +174,20 @@
             <button type="button" data-loc="awards" class="loc-pill px-3 py-2 rounded-lg border border-slate-800 bg-slate-900/85 text-slate-200 text-left">📜 Honours</button>
             <button type="button" data-loc="projects" class="loc-pill px-3 py-2 rounded-lg border border-slate-800 bg-slate-900/85 text-slate-200 text-left">🎯 Missions</button>
             <button type="button" data-loc="contact" class="loc-pill px-3 py-2 rounded-lg border border-slate-800 bg-slate-900/85 text-slate-200 text-left">🦅 Summon</button>
+            <button type="button" class="classic-toggle px-3 py-2 rounded-lg border border-slate-700 bg-slate-900/85 text-amber-300 text-left col-span-2 sm:col-span-3" aria-pressed="false">Classic view</button>
         </div>
     </header>
 
     <!-- Bottom Map Legend / Quick Hint -->
     <div id="mapHudHint" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-full bg-[#0A0F1D]/85 border border-orange-500/30 backdrop-blur-md text-[11px] sm:text-xs font-mono text-slate-300 flex items-center gap-3 shadow-lg pointer-events-none">
         <span class="text-orange-400">●</span>
-        <span>Drag map to pan · Click any landmark or region to unroll scroll</span>
+        <span>Drag to pan · Scroll or pinch to zoom · Click any landmark or region to unroll scroll</span>
     </div>
+    </main>
 
     <!-- Unrolling Scroll Overlay Container -->
-    <main id="scrollOverlay" class="fixed inset-x-0 top-16 bottom-0 z-30 hidden overflow-y-auto px-3 sm:px-6 py-6 bg-black/45 backdrop-blur-[2px]">
-        <div id="scrollStage" class="max-w-4xl mx-auto">
+    <div id="scrollOverlay" role="dialog" aria-labelledby="activeScrollLabel" class="fixed inset-x-0 top-16 bottom-0 z-30 hidden overflow-y-auto px-3 sm:px-6 py-6 bg-black/45 sm:backdrop-blur-[2px]">
+        <div id="scrollStage" tabindex="-1" class="max-w-4xl mx-auto">
             <!-- Scroll Header Bar -->
             <div class="flex items-center justify-between gap-4 mb-4 px-4 py-3 rounded-t-2xl bg-gradient-to-r from-orange-950/80 via-[#141A2E]/95 to-orange-950/80 border border-orange-500/40">
                 <div class="flex items-center gap-2.5">
@@ -222,7 +245,6 @@
                     </div>
                 </div>
 
-       
                 <!-- 2. ACADEMY (EDUCATION TIMELINE) -->
                 <div data-panel="education" class="scroll-content-panel hidden space-y-6">
                     <div>
@@ -354,7 +376,7 @@
                     </div>
                 </div>
 
-               <!-- 3. CHAKRA DOJO (TIMELINE CERTIFICATES) -->
+                <!-- 3. CHAKRA DOJO (TIMELINE CERTIFICATES) -->
                 <div data-panel="skills" class="scroll-content-panel hidden space-y-6">
                     <div>
                         <div class="text-xs font-mono uppercase tracking-widest text-cyan-400 mb-1">// LICENSES &amp; CERTIFICATIONS</div>
@@ -547,9 +569,11 @@
                         <p class="text-sm text-slate-300 mt-1">Want to team up for hackathons, ML challenges, or software builds? Send a scroll below.</p>
                     </div>
 
-                    <form action="https://formsubmit.co/s.tlakusani16@gmail.com" method="POST" class="space-y-4">
+                    <form id="contactForm" action="https://formsubmit.co/s.tlakusani16@gmail.com" method="POST" class="space-y-4">
                         <input type="text" name="_honey" class="hidden" tabindex="-1" autocomplete="off">
                         <input type="hidden" name="_captcha" value="false">
+                        <input type="hidden" name="_subject" value="New scroll from the portfolio">
+                        <input type="hidden" name="_template" value="table">
 
                         <div>
                             <label for="name" class="block text-xs font-mono uppercase text-slate-300 mb-1.5">Name</label>
@@ -566,6 +590,7 @@
                         <button type="submit" class="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-semibold py-3 rounded-lg transition cursor-pointer">
                             Send Scroll
                         </button>
+                        <div id="formStatus" role="status" aria-live="polite"></div>
                     </form>
 
                     <div class="pt-2 flex flex-wrap gap-5 text-xs font-mono text-slate-400">
@@ -576,10 +601,10 @@
 
             </div>
         </div>
-    </main>
+    </div>
 
     <!-- Mission Detail Modal -->
-    <div id="missionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm px-4">
+    <div id="missionModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm px-4">
         <div class="max-w-lg w-full rounded-2xl bg-[#0D121F] border border-orange-500/45 p-6 shadow-2xl">
             <div class="flex items-center justify-between gap-4 mb-3">
                 <span id="modalRank" class="text-xs font-mono uppercase tracking-wider text-orange-400 font-semibold"></span>
@@ -595,7 +620,6 @@
     </div>
 
     <script src="js/map.js"></script>
-    <script src="js/chart.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>
