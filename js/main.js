@@ -354,10 +354,11 @@ document.addEventListener('DOMContentLoaded', () => {
         else if (openId && !classic) closeScroll();
     });
 
-    /* ───────────── contact form (sends in place; falls back to a normal POST) ───────────── */
+   /* ───────────── contact form (JSON AJAX + Copy Email fallback) ───────────── */
     const form = $('contactForm');
     const formStatus = $('formStatus');
     const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
+    const copyEmailBtn = $('copyEmailBtn');
 
     function setStatus(state, text) {
         if (!formStatus) return;
@@ -369,12 +370,20 @@ document.addEventListener('DOMContentLoaded', () => {
     if (form && window.fetch) {
         form.addEventListener('submit', async (e) => {
             let url;
-            try { url = new URL(form.action); } catch (err) { return; }          // can't parse: let the browser POST normally
-            if (url.hostname !== 'formsubmit.co') return;                        // only enhance FormSubmit endpoints
+            try { url = new URL(form.action); } catch (err) { return; }
+            if (url.hostname !== 'formsubmit.co') return;
             if (!url.pathname.startsWith('/ajax/')) url.pathname = '/ajax' + url.pathname;
 
             e.preventDefault();
-            setStatus('sending', 'Sending your scroll…');
+
+            const fd = new FormData(form);
+            if (fd.get('_honey')) return; // silently drop bot submissions
+
+            const name = String(fd.get('name') || '').trim();
+            const email = String(fd.get('email') || '').trim();
+            const message = String(fd.get('message') || '').trim();
+
+            setStatus('sending', 'Summoning messenger hawk…');
             if (submitBtn) submitBtn.disabled = true;
 
             const controller = new AbortController();
@@ -382,27 +391,58 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const res = await fetch(url.toString(), {
                     method: 'POST',
-                    headers: { Accept: 'application/json' },
-                    body: new FormData(form),
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name,
+                        email,
+                        _replyto: email,
+                        message,
+                        _subject: fd.get('_subject') || 'New scroll from the portfolio',
+                        _template: fd.get('_template') || 'table',
+                        _captcha: fd.get('_captcha') || 'false'
+                    }),
                     signal: controller.signal
                 });
                 const data = await res.json().catch(() => ({}));
                 if (res.ok && String(data.success) === 'true') {
                     form.reset();
-                    setStatus('success', 'Scroll sent. Thanks for reaching out!');
+                    setStatus('success', 'Scroll dispatched! Thanks for reaching out — I will reply soon.');
                 } else {
-                    setStatus('error', 'Your scroll could not be delivered. Please try again, or use the GitHub / LinkedIn links below.');
+                    const reason = typeof data.message === 'string' && data.message.trim()
+                        ? ` (${data.message.trim()})`
+                        : '';
+                    setStatus('error', `Scroll could not be delivered${reason}. You can copy my email below instead.`);
                 }
             } catch (err) {
-                setStatus('error', 'Network problem: your scroll was not sent. Please try again in a moment.');
+                const isTimeout = err && err.name === 'AbortError';
+                setStatus('error', isTimeout
+                    ? 'Request timed out. Please try again or copy my email below.'
+                    : 'Network problem: your scroll was not sent. Please try again or copy my email below.');
             } finally {
                 window.clearTimeout(timer);
                 if (submitBtn) submitBtn.disabled = false;
             }
         });
-        // clear an old success / error message as soon as the visitor edits the form again
+
         form.addEventListener('input', () => {
             if (formStatus && formStatus.getAttribute('data-state') !== 'sending') setStatus(null);
+        });
+    }
+
+    if (copyEmailBtn) {
+        const defaultCopyLabel = copyEmailBtn.textContent;
+        copyEmailBtn.addEventListener('click', async () => {
+            const addr = copyEmailBtn.getAttribute('data-email') || 'tl4kusa@gmail.com';
+            try {
+                await navigator.clipboard.writeText(addr);
+                copyEmailBtn.textContent = 'Copied ✓';
+            } catch (err) {
+                copyEmailBtn.textContent = addr;
+            }
+            window.setTimeout(() => { copyEmailBtn.textContent = defaultCopyLabel; }, 2200);
         });
     }
 

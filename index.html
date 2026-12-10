@@ -116,6 +116,21 @@
                 opacity: 1 !important;
             }
         }
+
+        /* Summoning Shrine form polish */
+        #contactForm input:focus-visible,
+        #contactForm textarea:focus-visible {
+            outline: 2px solid #f97316;
+            outline-offset: 1px;
+        }
+        #contactForm textarea {
+            resize: vertical;
+            min-height: 6.5rem;
+        }
+        #contactForm button[type="submit"]:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
     </style>
 </head>
 <body class="bg-leafBg text-slate-100 font-sans h-screen h-dvh w-screen overflow-hidden select-none antialiased selection:bg-orange-500/30 selection:text-orange-200">
@@ -601,7 +616,7 @@
                         <p class="text-sm text-slate-300 mt-1">Want to team up for hackathons, ML challenges, or software builds? Send a scroll below.</p>
                     </div>
 
-                    <form id="contactForm" action="https://formsubmit.co/ajax/tl4kusa@gmail.com" method="POST" class="space-y-4">
+                    <form id="contactForm" action="https://formsubmit.co/tl4kusa@gmail.com" method="POST" class="space-y-4">
                         <input type="text" name="_honey" class="hidden" tabindex="-1" autocomplete="off">
                         <input type="hidden" name="_captcha" value="false">
                         <input type="hidden" name="_subject" value="New scroll from the portfolio">
@@ -609,15 +624,15 @@
 
                         <div>
                             <label for="name" class="block text-xs font-mono uppercase text-slate-300 mb-1.5">Name</label>
-                            <input id="name" type="text" name="name" required placeholder="Your name" class="w-full bg-slate-900/90 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500">
+                            <input id="name" type="text" name="name" autocomplete="name" required placeholder="Your name" class="w-full bg-slate-900/90 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:border-orange-500">
                         </div>
                         <div>
                             <label for="email" class="block text-xs font-mono uppercase text-slate-300 mb-1.5">Email</label>
-                            <input id="email" type="email" name="email" required placeholder="you@example.com" class="w-full bg-slate-900/90 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500">
+                            <input id="email" type="email" name="email" autocomplete="email" required placeholder="you@example.com" class="w-full bg-slate-900/90 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:border-orange-500">
                         </div>
                         <div>
                             <label for="message" class="block text-xs font-mono uppercase text-slate-300 mb-1.5">Scroll Message</label>
-                            <textarea id="message" name="message" rows="4" required placeholder="Tell me about your mission, hackathon, or project..." class="w-full bg-slate-900/90 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500"></textarea>
+                            <textarea id="message" name="message" rows="4" required placeholder="Tell me about your mission, hackathon, or project..." class="w-full bg-slate-900/90 border border-slate-700 rounded-lg px-4 py-2.5 text-sm text-white focus:border-orange-500"></textarea>
                         </div>
                         <button type="submit" class="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-slate-950 font-semibold py-3 rounded-lg transition cursor-pointer">
                             Send Scroll
@@ -625,9 +640,12 @@
                         <div id="formStatus" role="status" aria-live="polite"></div>
                     </form>
 
-                    <div class="pt-2 flex flex-wrap gap-5 text-xs font-mono text-slate-400">
+                    <div class="pt-2 flex flex-wrap items-center gap-5 text-xs font-mono text-slate-400">
                         <a href="https://github.com/tl4ku-sa" target="_blank" rel="noopener noreferrer" class="hover:text-orange-400">GitHub (tl4ku-sa) ↗</a>
                         <a href="https://www.linkedin.com/in/tl4ku" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-400">LinkedIn (tl4ku) ↗</a>
+                        <button id="copyEmailBtn" type="button" data-email="tl4kusa@gmail.com" class="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900/75 text-slate-300 hover:border-amber-400/60 hover:text-amber-300 transition cursor-pointer">
+                            Copy Email (tl4kusa@gmail.com)
+                        </button>
                     </div>
                 </div>
 
