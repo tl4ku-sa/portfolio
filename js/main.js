@@ -22,12 +22,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const VALID = panels.map((p) => p.getAttribute('data-panel'));
     const CLOSE_LABEL = closeScrollBtn ? closeScrollBtn.textContent : '';
     const labels = {
-        about: 'SCROLL 01 // LEAF OUTPOST & DOSSIER',
-        education: 'SCROLL 02 // ACADEMY TIMELINE',
-        skills: 'SCROLL 03 // CHAKRA DOJO MATRIX',
-        awards: 'SCROLL 04 // HALL OF HONOURS',
-        projects: 'SCROLL 05 // COMPLETED MISSIONS',
-        contact: 'SCROLL 06 // SUMMONING SHRINE'
+        about: 'SCROLL 01 : LEAF OUTPOST & EXPERIENCE',
+        education: 'SCROLL 02 : ACADEMY TIMELINE',
+        skills: 'SCROLL 03 : CHAKRA DOJO CERTS',
+        awards: 'SCROLL 04 : HALL OF HONOURS',
+        projects: 'SCROLL 05 : COMPLETED MISSIONS',
+        contact: 'SCROLL 06 : SUMMONING SHRINE'
     };
 
     const map = () => window.ShinobiMap || null;
