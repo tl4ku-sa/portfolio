@@ -271,7 +271,7 @@
                 <!-- 2. ACADEMY (EDUCATION TIMELINE) -->
                 <div data-panel="education" class="scroll-content-panel hidden space-y-6">
                     <div>
-                        <div class="text-xs font-mono uppercase tracking-widest text-amber-400 mb-1">// ACADEMY EDUCATION &amp; DEGREES</div>
+                        
                         <h2 class="font-display text-2xl sm:text-3xl font-bold">Academy: Education &amp; Specialized Tracks</h2>
                         <p class="text-xs sm:text-sm font-mono text-slate-400 mt-1">Undergraduate degree studies, specialized nanodegrees &amp; technical tracks.</p>
                     </div>
@@ -295,11 +295,10 @@
                                 </div>
 
                                 <div>
-                                    <h3 class="font-display text-xl sm:text-2xl font-bold text-white">BSc Computer Science</h3>
+                                    <h3 class="font-display text-xl sm:text-2xl font-bold text-white">BSc Computer Science & Applied Mathematics</h3>
                                     <p class="text-sm font-mono text-amber-300 mt-0.5">University of the Witwatersrand</p>
                                     <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
-                                        Majoring in Computer Science &amp; Applied Mathematics. Building theoretical rigor, formal proof writing, algorithm design, dynamical modelling, and systems architecture.
-                                    </p>
+                                        Pursuing a double major in Computer Science and Applied Mathematics, focused on algorithms, modelling, and rigorous problem-solving.
                                 </div>
 
                                 <!-- Collapsible Dropdown for Courses & Modules -->
@@ -360,6 +359,30 @@
                                         </div>
                                     </div>
                                 </details>
+                            </div>
+                        </div>
+
+                        <!-- Entry 1: Udacity Nanodegree -->
+                        <div class="relative">
+                            <div class="absolute -left-[31px] sm:-left-[39px] top-1.5 w-4 h-4 rounded-full bg-purple-500 border-4 border-[#0D121F] shadow-[0_0_12px_#a855f7]"></div>
+
+                            <div class="p-5 rounded-xl bg-slate-900/80 border border-purple-500/30 hover:border-cyan-400/60 transition space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                                        2026
+                                    </span>
+                                    <span class="px-2.5 py-0.5 rounded text-[11px] font-mono font-semibold bg-purple-500/10 text-purple-300 border border-purple-500/30">
+                                        Nanodegree
+                                    </span>
+                                </div>
+
+                                <div>
+                                    <h3 class="font-display text-xl sm:text-2xl font-bold text-white">Future AWS AI Programmer</h3>
+                                    <p class="text-sm font-mono text-purple-300 mt-0.5">Udacity · AWS AI &amp; ML Scholars Program</p>
+                                    <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+                                        Hands-on AI and machine learning track focused on Python programming, pre-trained neural networks, image classification, and building AI-powered applications.
+                                    </p>
+                                </div>
                             </div>
                         </div>
 
@@ -551,7 +574,6 @@
                 <div data-panel="projects" class="scroll-content-panel hidden space-y-6">
                     <div class="flex flex-wrap items-end justify-between gap-4">
                         <div>
-                            <div class="text-xs font-mono uppercase tracking-widest text-orange-400 mb-1">// COMPLETED MISSIONS</div>
                             <h2 class="font-display text-2xl sm:text-3xl font-bold">Featured Projects</h2>
                         </div>
                         <div class="flex flex-wrap gap-2">
@@ -569,10 +591,43 @@
                             data-rank="A-RANK · Real-Time Agent"
                             data-brief="State-aware Java agent developed for Wits' multiplayer Snake server. Uses graph search for target acquisition alongside spatial heuristics to prevent self-trapping and respond to moving obstacles."
                             data-stack="Java, Graph Search, Heuristics, OOP">
-                            <div class="text-xs font-mono text-purple-400 mb-1">ALGORITHMS &amp; AI · 2025</div>
+                            <div class="text-xs font-mono text-purple-400 mb-1">ALGORITHMS &amp; AI · COMS II</div>
                             <h3 class="font-display text-lg font-bold text-white mb-2">Heuristic Snake AI Agent</h3>
                             <p class="text-xs sm:text-sm text-slate-300 mb-3">State-aware Java agent using graph search and spatial heuristics to chase targets without trapping itself in a multiplayer arena.</p>
                             <div class="text-xs font-mono text-slate-400">Java · Graph Search · Heuristics</div>
+                        </div>
+
+                        <div class="project-card dev p-5 rounded-xl bg-slate-900/80 border border-orange-500/25 hover:border-orange-400/60 cursor-pointer transition"
+                            data-title="Interactive Naruto-Themed Portfolio"
+                            data-rank="A-RANK · Live Web Build"
+                            data-brief="Custom Naruto-themed Shinobi World Map portfolio built with HTML5 Canvas, vanilla JavaScript, and Tailwind CSS. Features a pan-and-zoom map, animated unrolling scroll panels, a Classic view toggle with deep linking, accessible keyboard navigation, and a FormSubmit AJAX contact shrine with timeout fallback."
+                            data-stack="HTML5 Canvas, Vanilla JavaScript, Tailwind CSS, FormSubmit">
+                            <div class="text-xs font-mono text-orange-400 mb-1">Web development · 2026</div>
+                            <h3 class="font-display text-lg font-bold text-white mb-2">Interactive Naruto-Themed Portfolio</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 mb-3">Naruto-themed Shinobi World Map built on HTML5 Canvas with pan-and-zoom navigation, animated unrolling scroll panels, and a Classic view toggle.</p>
+                            <div class="text-xs font-mono text-slate-400">HTML5 Canvas · JavaScript · Tailwind CSS</div>
+                        </div>
+
+                        <div class="project-card dev p-5 rounded-xl bg-slate-900/80 border border-amber-500/25 hover:border-amber-400/60 cursor-pointer transition"
+                            data-title="Woofer — Android Social App"
+                            data-rank="A-RANK · Mobile Computing II"
+                            data-brief="Android social media application built in second-year Mobile Computing II at Wits University. Focused on mobile UI/UX, client-side state management, and social feed workflows."
+                            data-stack="Android, Mobile Computing, UI/UX">
+                            <div class="text-xs font-mono text-amber-400 mb-1">MOBILE DEV · COMS II</div>
+                            <h3 class="font-display text-lg font-bold text-white mb-2">Woofer</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 mb-3">Android social app built for second-year Mobile Computing II at Wits, supporting social feed interactions and mobile-first UI workflows.</p>
+                            <div class="text-xs font-mono text-slate-400">Android · Mobile Dev · COMS II</div>
+                        </div>
+
+                        <div class="project-card dev p-5 rounded-xl bg-slate-900/80 border border-cyan-500/25 hover:border-cyan-400/60 cursor-pointer transition"
+                            data-title="Sudoku Solver"
+                            data-rank="B-RANK · Algorithms Module"
+                            data-brief="Constraint-satisfaction Sudoku solver built for a first-year Computer Science (COMS) module at Wits University. Recursively searches and validates candidate placements to solve 9×9 puzzles via backtracking and row, column, and subgrid constraint checks."
+                            data-stack="Backtracking, Recursion, Algorithms, Constraint Satisfaction">
+                            <div class="text-xs font-mono text-cyan-400 mb-1">ALGORITHMS · COMS I</div>
+                            <h3 class="font-display text-lg font-bold text-white mb-2">Sudoku Solver</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 mb-3">Recursive backtracking solver built for a first-year Wits COMS module to crack 9×9 Sudoku grids under row, column, and box constraints.</p>
+                            <div class="text-xs font-mono text-slate-400">Backtracking · Recursion · Algorithms</div>
                         </div>
 
                         <div class="project-card dev p-5 rounded-xl bg-slate-900/80 border border-purple-500/25 hover:border-purple-400/60 cursor-pointer transition"
@@ -591,7 +646,7 @@
                 <!-- 6. SUMMONING SHRINE (CONTACT) -->
                 <div data-panel="contact" class="scroll-content-panel hidden space-y-6">
                     <div>
-                        <div class="text-xs font-mono uppercase tracking-widest text-orange-400 mb-1">// DISPATCH A SCROLL</div>
+
                         <h2 class="font-display text-2xl sm:text-3xl font-bold">Summoning Shrine</h2>
                         <p class="text-sm text-slate-300 mt-1">Want to team up for hackathons, ML challenges, or software builds? Send a scroll below.</p>
                     </div>
