@@ -433,7 +433,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (copyEmailBtn) {
         const defaultCopyLabel = copyEmailBtn.textContent;
         copyEmailBtn.addEventListener('click', async () => {
-            const addr = copyEmailBtn.getAttribute('data-email') || 'tl4kusa@gmail.com';
+            const addr = copyEmailBtn.getAttribute('data-email') || 'tl4kusani@gmail.com';
             try {
                 await navigator.clipboard.writeText(addr);
                 copyEmailBtn.textContent = 'Copied ✓';
